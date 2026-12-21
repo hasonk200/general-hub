@@ -2,193 +2,344 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dicky</title>
 <meta name="description" content="Dicky's personal web hub">
+<meta name="theme-color" content="#EDF1F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E141B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/hub.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/hub-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400..800&display=swap">
+<script>
+/* Set the theme before the first paint, so the page never shows the wrong one. */
+try{const t=localStorage.getItem('hub-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}
+</script>
 <style>
 :root{
-  --bg:#f6f7f9;--card:#fff;--ink:#1f2937;--muted:#6b7280;
-  --soft:#9ca3af;--line:#e5e7eb;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06)
+  color-scheme:light;
+  --bg:#EDF1F5;--panel:#fff;--ink:#16202C;--ink-2:#526070;--ink-3:#667585;
+  --line:#DAE1E8;--hover:#F1F5F9;--focus:#2F5BD0;--mark:#DCE6FB;
+  --lift:0 1px 1px rgba(22,32,44,.04),0 12px 28px -16px rgba(22,32,44,.18);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:"Chiron GoRound TC","PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei UI",system-ui,sans-serif;
 }
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",Roboto,Arial,sans-serif;
-  font-size:14px;line-height:1.5
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+  --bg:#0E141B;--panel:#161E28;--ink:#EAF0F6;--ink-2:#A9B6C3;--ink-3:#8593A1;
+  --line:#253140;--hover:#1D2733;--focus:#8FB0FF;--mark:#22345C;
+  --lift:0 1px 1px rgba(0,0,0,.25),0 12px 28px -16px rgba(0,0,0,.6);
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0E141B;--panel:#161E28;--ink:#EAF0F6;--ink-2:#A9B6C3;--ink-3:#8593A1;
+  --line:#253140;--hover:#1D2733;--focus:#8FB0FF;--mark:#22345C;
+  --lift:0 1px 1px rgba(0,0,0,.25),0 12px 28px -16px rgba(0,0,0,.6);
 }
-.wrap{width:min(1080px,calc(100% - 32px));margin:auto;padding:28px 0 48px}
-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px}
-.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#111827;color:#fff;font-weight:700;font-size:16px}
-h1{margin:0;font-size:20px;line-height:1.2}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
-.count{color:var(--muted);font-size:12px}
-.search{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;color:var(--ink);outline:none;box-shadow:var(--shadow);font:inherit;margin-bottom:22px}
-.search:focus{border-color:#bfdbfe;box-shadow:0 0 0 3px #dbeafe}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
-.section-title{font-size:13px;font-weight:650;color:#374151}
-.section-sub{color:var(--soft);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.app{
-  display:flex;align-items:center;gap:14px;min-height:96px;padding:15px;
-  background:var(--card);border:1px solid var(--line);border-radius:12px;
-  box-shadow:var(--shadow);color:inherit;text-decoration:none;
-  transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding:max(28px,env(safe-area-inset-top)) 28px calc(48px + env(safe-area-inset-bottom))}
+
+/* greeting */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:34px;font-weight:700;line-height:1.2;letter-spacing:.01em}
+#date{margin-top:4px;color:var(--ink-2)}
+.side{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:14px;white-space:nowrap}
+.theme{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink-2);cursor:pointer;transition:background .16s,color .16s}
+.theme:hover{background:var(--hover);color:var(--ink)}
+.theme svg{width:20px;height:20px}
+
+/* today as a road, midnight to midnight */
+.day{position:relative;margin:0;border-radius:24px;overflow:hidden;background:#16244A;box-shadow:var(--lift);isolation:isolate}
+.day svg{display:block;width:100%;height:auto}
+.day figcaption{position:absolute;inset:0;pointer-events:none;color:#fff;font-size:13px;font-weight:600}
+.day .sun{position:absolute;top:14px;padding:3px 10px;border-radius:99px;background:rgba(16,26,48,.42);white-space:nowrap;transform:translateX(-50%)}
+.day .hour{position:absolute;bottom:5px;font-size:12px;font-weight:500;opacity:.72;transform:translateX(-50%)}
+#rider{transition:transform 1.5s var(--ease)}
+.now{margin:10px 2px 0;color:var(--ink-2);font-size:14px}
+.now b{color:var(--ink);font-weight:600}
+
+/* search */
+.search{position:relative;margin:20px 0 28px}
+.search svg{position:absolute;left:18px;top:17px;width:20px;height:20px;color:var(--ink-3);pointer-events:none}
+.search input{width:100%;height:54px;padding:0 52px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:var(--lift);font-size:16px;outline:0;transition:border-color .16s,box-shadow .16s}
+.search input::placeholder{color:var(--ink-3);opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.search input:focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 18%,transparent)}
+.search kbd{position:absolute;right:16px;top:15px;min-width:24px;padding:0 7px;border:1px solid var(--line);border-radius:7px;color:var(--ink-3);font:500 13px/22px var(--font);text-align:center;pointer-events:none}
+.search input:focus~kbd{display:none}
+
+/* opened lately: big icons, one tap */
+h2{font-size:15px;font-weight:700}
+.recent{margin-bottom:28px}
+.dock{display:flex;gap:6px;margin:10px -10px 0;padding:0 0 4px;overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock a{flex:0 0 96px;padding:10px 6px;border-radius:18px;color:var(--ink-2);font-size:13px;line-height:1.35;text-align:center;text-decoration:none;transition:background .16s}
+.dock a:hover{background:var(--panel);color:var(--ink)}
+.dock .icon{width:60px;height:60px;margin:0 auto 8px;transition:transform .32s var(--ease)}
+.dock a:hover .icon{transform:translateY(-3px)}
+.dock a:active .icon{transform:scale(.94)}
+.dock span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* icons */
+.icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:22.5%;background:var(--hover);font-size:25px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.16)}
+.icon img{display:block;width:100%;height:100%}
+
+/* the shelves */
+.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.shelf{padding:18px 10px 10px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:var(--lift)}
+.shelf h2{padding:0 12px 8px}
+.list{position:relative}
+/* one highlight glides from row to row under the pointer */
+.glide{position:absolute;inset:0 0 auto;height:0;border-radius:16px;background:var(--hover);opacity:0;transition:transform .24s var(--ease),height .24s var(--ease),opacity .16s}
+.tool{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:14px;min-height:72px;padding:10px 12px;border-radius:16px;color:inherit;text-decoration:none}
+.tool:active .icon{transform:scale(.95)}
+.tool .icon{transition:transform .2s var(--ease)}
+.name{display:block;font-weight:600;line-height:1.35}
+.desc{display:-webkit-box;margin-top:2px;color:var(--ink-2);font-size:13px;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.go{width:18px;height:18px;color:var(--ink-3);opacity:.55;transition:transform .24s var(--ease),opacity .16s}
+.tool:hover .go,.tool:focus-visible .go,.tool.first .go{opacity:1;transform:translateX(3px)}
+.tool.first{background:var(--mark)}
+mark{background:none;color:var(--focus)}
+.found .shelves{grid-template-columns:minmax(0,1fr)}
+.empty{padding:22px 12px 26px;color:var(--ink-2);text-align:center}
+.empty button{margin-top:10px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+footer{margin-top:32px;color:var(--ink-3);font-size:13px;text-align:center}
+
+@media(hover:none){.glide{display:none}.tool:active{background:var(--hover)}}
+@media(max-width:1020px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .wrap{padding:max(20px,env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
+  h1{font-size:27px}
+  .side span{display:none}
+  .day{border-radius:20px}
+  .day .sun{top:10px;padding:2px 8px;font-size:12px}
+  .search{margin:16px 0 22px}.search kbd{display:none}
+  .recent{margin-bottom:22px}
+  .dock{margin:8px -16px 0;padding:0 10px 4px}.dock a{flex-basis:84px;padding:8px 4px}
+  .shelves{grid-template-columns:minmax(0,1fr);gap:16px}
+  .shelf{padding:16px 6px 6px;border-radius:20px}
 }
-.app:hover{transform:translateY(-1px);border-color:#d1d5db;box-shadow:0 4px 12px rgba(16,24,40,.07)}
-.icon{flex:0 0 auto;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--icon-bg);overflow:hidden}
-.icon img{width:100%;height:100%;display:block;object-fit:cover}
-.info{min-width:0;flex:1}
-.title{margin:0 0 3px;font-size:14px;font-weight:650;color:#111827}
-.desc{margin:0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-flex;margin-top:7px;padding:2px 7px;border-radius:999px;background:#f3f4f6;color:#6b7280;font-size:10px;font-weight:600}
-.arrow{flex:0 0 auto;color:#b5bbc4;font-size:18px}
-.empty{display:none;padding:34px 16px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px}
-footer{margin-top:24px;color:#9ca3af;font-size:11px;text-align:center}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){
-  .wrap{width:min(100% - 22px,1080px);padding-top:18px}
-  header{margin-bottom:16px}.grid{grid-template-columns:1fr}.app{min-height:88px}.count{display:none}
-}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div class="brand">
-      <div class="avatar">D</div>
-      <div>
-        <h1>Dicky</h1>
-        <p>Personal tools & pages</p>
-      </div>
+    <div>
+      <h1 id="hello">Dicky</h1>
+      <p id="date"></p>
     </div>
-    <div class="count" id="count"></div>
+    <div class="side">
+      <span id="count"></span>
+      <button class="theme" id="theme" type="button"></button>
+    </div>
   </header>
 
-  <input class="search" id="search" type="search" placeholder="搜尋我的工具…" autocomplete="off">
+  <figure class="day" id="day"></figure>
+  <p class="now" id="now"></p>
 
-  <div class="section-head">
-    <div class="section-title">我的工具</div>
-    <div class="section-sub">Click to open</div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <input id="search" type="search" placeholder="搜尋我的工具" aria-label="搜尋我的工具" autocomplete="off" enterkeyhint="go">
+    <kbd>/</kbd>
   </div>
 
-  <section class="grid" id="grid"></section>
-  <div class="empty" id="empty">搵唔到相關工具</div>
+  <section class="recent" id="recent" hidden>
+    <h2>最近開過</h2>
+    <nav class="dock" id="dock" aria-label="最近開過"></nav>
+  </section>
 
+  <div class="shelves" id="shelves"></div>
   <footer>Dicky Web Hub</footer>
 </main>
 
 <script>
-const sites = [
-  {
-    title:"WorkBuddy 保險箱",
-    description:"加密的任務、筆記與專案（需密碼解鎖）",
-    icon:"🔐",category:"Private",color:"#eef2ff",
-    href:"https://wb-vault.app.workbuddy.host/?sharecode=H2WONLPHEN"
-  },
-  {
-    title:"JobTrack Pro",
-    description:"求職與申請進度管理",
-    icon:"💼",category:"Work",color:"#eff6ff",
-    href:"https://hasonk200.github.io/job-tracker-pro/"
-  },
-  {
-    title:"Delivery King",
-    description:"外送日誌、收入與工作紀錄",
-    icon:"🚲",category:"Delivery",color:"#fff7ed",
-    href:"https://hasonk200.github.io/deliveryking/"
-  },
-  {
-    title:"ONTIME",
-    description:"班表、通勤、用餐與睡眠紀錄",
-    icon:"🕒",category:"Work",color:"#f5f3ff",
-    href:"https://hasonk200.github.io/codex/ontime/"
-  },
-  {
-    title:"ontime(claude)",
-    description:"Claude 版作息、工作與睡眠紀錄",
-    icon:'<img src="https://hasonk200.github.io/claude-mini-store/ontime/icons/icon.svg" alt="OnTime icon">',category:"Work",color:"#f5f3ff",
-    href:"https://hasonk200.github.io/claude-mini-store/ontime/"
-  },
-  {
-    title:"Commute Log (Claude) — Temp Version",
-    description:"Emergency 通勤與睡眠紀錄 · PWA / Firebase sync",
-    icon:'<img src="https://hasonk200.github.io/claude-mini-store/commute-log-temp/icons/icon.svg" alt="Commute Log Temp icon">',category:"Work",color:"#ecfdf5",
-    href:"https://hasonk200.github.io/claude-mini-store/commute-log-temp/"
-  },
-  {
-    title:"Nutrition",
-    description:"食物營養分類速查",
-    icon:"🥗",category:"Food",color:"#f0fdf4",
-    href:"https://hasonk200.github.io/nutrition-/"
-  },
-  {
-    title:"煮意",
-    description:"屋企食譜簿、煮食計時、一週餐單與買餸清單",
-    icon:'<img src="https://hasonk200.github.io/claude-mini-store/recipe-book/icons/icon.svg" alt="">',category:"Food",color:"#f0fdf4",
-    href:"https://hasonk200.github.io/claude-mini-store/recipe-book/"
-  },
-  {
-    title:"Supplement Tracker",
-    description:"補充品數量、服用與庫存",
-    icon:"💊",category:"Health",color:"#f0fdf4",
-    href:"https://hasonk200.github.io/nutrition-supplement-tracker/"
-  },
-  {
-    title:"Quota Tracker",
-    description:"AI 額度與重置紀錄",
-    icon:'<img src="https://hasonk200.github.io/claude-mini-store/quota-tracker/icons/icon.svg" alt="Quota Tracker icon">',category:"AI",color:"#faf5ff",
-    href:"https://hasonk200.github.io/claude-mini-store/quota-tracker/"
-  },
-  {
-    title:"心理健康手帳",
-    description:"心情紀錄、日常照顧與 Google 同步",
-    icon:"🌿",category:"Health",color:"#ecfdf5",
-    href:"https://hasonk200.github.io/claude-mini-store/mental-health-journal/"
-  },
-  {
-    title:"Orbit",
-    description:"筆記、專案、待辦、日記與知識關聯",
-    icon:"🪐",category:"Productivity",color:"#eef2ff",
-    href:"https://hasonk200.github.io/orbit-notes/"
-  },
-  {
-    title:"Credit Tracker",
-    description:"額度、使用量與重置進度",
-    icon:"💳",category:"Private",color:"#eff6ff",
-    href:"https://github.com/hasonk200/CreditTracker"
-  }
+/* Add a tool: one more line here. icon = a file in icons/, or an emoji. words = extra search words. */
+const sites=[
+  {title:"Delivery King",description:"外送日誌、收入與工作紀錄",icon:"icons/delivery-king.svg",group:"返工同外送",words:"delivery uber doordash runlog 跑單 人工",href:"https://hasonk200.github.io/deliveryking/"},
+  {title:"ONTIME",description:"班表、通勤、用餐與睡眠紀錄",icon:"icons/ontime.svg",group:"返工同外送",words:"work 作息 codex",href:"https://hasonk200.github.io/codex/ontime/"},
+  {title:"ontime(claude)",description:"Claude 版作息、工作與睡眠紀錄",icon:"icons/ontime-claude.svg",group:"返工同外送",words:"work 班表 通勤 用餐",href:"https://hasonk200.github.io/claude-mini-store/ontime/"},
+  {title:"Commute Log (Claude) — Temp Version",short:"Commute Log",description:"緊急備用：通勤與睡眠紀錄，PWA、Firebase 同步",icon:"icons/commute-log.svg",group:"返工同外送",words:"work emergency 暫用 sleep",href:"https://hasonk200.github.io/claude-mini-store/commute-log-temp/"},
+  {title:"JobTrack Pro",description:"求職與申請進度管理",icon:"icons/jobtrack.svg",group:"返工同外送",words:"work job 搵工 面試 offer",href:"https://hasonk200.github.io/job-tracker-pro/"},
+
+  {title:"煮意",description:"屋企食譜簿、煮食計時、一週餐單與買餸清單",icon:"icons/recipe-book.svg",group:"飲食同身心",words:"food recipe cook 煮飯",href:"https://hasonk200.github.io/claude-mini-store/recipe-book/"},
+  {title:"Nutrition",description:"食物營養分類速查",icon:"icons/nutrition.svg",group:"飲食同身心",words:"food 蛋白質 纖維 GI",href:"https://hasonk200.github.io/nutrition-/"},
+  {title:"Supplement Tracker",description:"補充品數量、服用與庫存",icon:"icons/supplement.svg",group:"飲食同身心",words:"health 維他命 補給手帳",href:"https://hasonk200.github.io/nutrition-supplement-tracker/"},
+  {title:"心理健康手帳",description:"心情紀錄、日常照顧與 Google 同步",icon:"icons/journal.svg",group:"飲食同身心",words:"health 心晴 小島 寵物 mood",href:"https://hasonk200.github.io/claude-mini-store/mental-health-journal/"},
+
+  {title:"Orbit",description:"筆記、專案、待辦、日記與知識關聯",icon:"icons/orbit.png",group:"筆記同額度",words:"productivity notes todo",href:"https://hasonk200.github.io/orbit-notes/"},
+  {title:"聯絡人儀表板",description:"保持聯絡、聯絡紀錄與生日提醒",icon:"icons/contacts.svg",group:"筆記同額度",words:"contacts people 朋友",href:"https://hasonk200.github.io/claude-mini-store/contacts-dashboard/"},
+  {title:"Quota Tracker",description:"AI 額度與重置紀錄",icon:"icons/quota-tracker.svg",group:"筆記同額度",words:"ai claude gpt 額度追蹤",href:"https://hasonk200.github.io/claude-mini-store/quota-tracker/"},
+  {title:"Credit Tracker",description:"額度、使用量與重置進度",icon:"icons/credit-tracker.svg",group:"筆記同額度",words:"private 到期",href:"https://github.com/hasonk200/CreditTracker"},
+  {title:"WorkBuddy 保險箱",description:"加密的任務、筆記與專案（需密碼解鎖）",icon:"icons/workbuddy.svg",group:"筆記同額度",words:"private vault 密碼",href:"https://wb-vault.app.workbuddy.host/?sharecode=H2WONLPHEN"}
 ];
 
-const grid=document.getElementById("grid");
-const search=document.getElementById("search");
-const empty=document.getElementById("empty");
-const count=document.getElementById("count");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-function render(query=""){
-  const q=query.trim().toLowerCase();
-  const filtered=sites.filter(s =>
-    `${s.title} ${s.description} ${s.category}`.toLowerCase().includes(q)
-  );
-
-  grid.innerHTML=filtered.map(s=>`
-    <a class="app" href="${s.href}">
-      <div class="icon" style="--icon-bg:${s.color}">${s.icon}</div>
-      <div class="info">
-        <div class="title">${s.title}</div>
-        <p class="desc">${s.description}</p>
-        <span class="tag">${s.category}</span>
-      </div>
-      <div class="arrow">›</div>
-    </a>
-  `).join("");
-
-  empty.style.display=filtered.length?"none":"block";
-  count.textContent=`${sites.length} tools`;
+/* ---------- tools ---------- */
+const icon=s=>`<span class="icon">${/\.(svg|png|webp)$/.test(s.icon)?`<img src="${esc(s.icon)}" alt="" width="60" height="60">`:esc(s.icon)}</span>`;
+const arrow='<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+function lit(text,q){
+  const i=q?text.toLowerCase().indexOf(q):-1;
+  return i<0?esc(text):esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length));
 }
+const row=(s,q="",first=false)=>`<a class="tool${first?" first":""}" href="${esc(s.href)}">${icon(s)}<span><span class="name">${lit(s.title,q)}</span><span class="desc">${lit(s.description,q)}</span></span>${arrow}</a>`;
+const shelf=(title,rows)=>`<section class="shelf"><h2>${esc(title)}</h2><div class="list"><span class="glide"></span>${rows}</div></section>`;
 
-search.addEventListener("input",e=>render(e.target.value));
-render();
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  document.body.classList.toggle("found",!!q);
+  if(q){
+    const score=s=>s.title.toLowerCase().startsWith(q)?0:s.title.toLowerCase().includes(q)?1:s.description.toLowerCase().includes(q)?2:3;
+    const hits=sites.filter(s=>`${s.title} ${s.description} ${s.group} ${s.words}`.toLowerCase().includes(q)).sort((a,b)=>score(a)-score(b));
+    $("shelves").innerHTML=hits.length
+      ?shelf(`搵到 ${hits.length} 個`,hits.map((s,i)=>row(s,q,!i)).join(""))
+      :`<section class="shelf"><div class="empty">搵唔到「${esc($("search").value.trim())}」，試下短啲嘅字。<br><button type="button" id="clear">睇返全部工具</button></div></section>`;
+  }else{
+    $("shelves").innerHTML=[...new Set(sites.map(s=>s.group))].map(g=>shelf(g,sites.filter(s=>s.group===g).map(s=>row(s)).join(""))).join("");
+  }
+  const seen=store.get("hub-recent",[]).map(h=>sites.find(s=>s.href===h)).filter(Boolean).slice(0,8);
+  $("recent").hidden=!!q||!seen.length;
+  $("dock").innerHTML=seen.map(s=>`<a href="${esc(s.href)}" title="${esc(s.title)}">${icon(s)}<span>${esc(s.short||s.title)}</span></a>`).join("");
+}
+$("count").textContent=`${sites.length} 個工具`;
+$("search").addEventListener("input",render);
+$("search").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing)document.querySelector(".found .tool")?.click();
+  if(e.key==="Escape"){e.target.value="";render();e.target.blur()}
+});
+addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();$("search").focus()}
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&!e.isComposing){
+    const all=[...document.querySelectorAll(".tool")],i=all.indexOf(document.activeElement);
+    if(i<0&&document.activeElement!==$("search"))return;
+    e.preventDefault();
+    const n=i+(e.key==="ArrowDown"?1:-1);
+    n<0?$("search").focus():all[Math.min(n,all.length-1)]?.focus();
+  }
+});
+document.addEventListener("click",e=>{
+  if(e.target.id==="clear"){$("search").value="";render();$("search").focus();return}
+  const a=e.target.closest(".tool,.dock a");if(!a)return;
+  const href=a.getAttribute("href");
+  store.set("hub-recent",[href,...store.get("hub-recent",[]).filter(h=>h!==href)].slice(0,8));
+});
+$("shelves").addEventListener("pointerover",e=>{
+  const t=e.target.closest(".tool"),g=t?.parentElement.querySelector(".glide");if(!g)return;
+  if(g.style.opacity!=="1"){g.style.transition="opacity .16s";requestAnimationFrame(()=>g.style.transition="")}
+  g.style.transform=`translateY(${t.offsetTop}px)`;g.style.height=t.offsetHeight+"px";g.style.opacity=1;
+});
+$("shelves").addEventListener("pointerout",e=>{const l=e.target.closest(".list");if(l&&!l.contains(e.relatedTarget))l.querySelector(".glide").style.opacity=0});
+
+/* ---------- theme ---------- */
+const themes={
+  auto:["跟隨系統",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+  light:["日間",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+  dark:["夜間",'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>']};
+let theme="auto";try{theme=localStorage.getItem("hub-theme")||"auto"}catch{}
+if(!themes[theme])theme="auto";
+function showTheme(){
+  const [label,path]=themes[theme];
+  $("theme").innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  $("theme").title=$("theme").ariaLabel=`外觀：${label}（撳一下轉）`;
+  if(theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;
+}
+$("theme").addEventListener("click",()=>{const k=Object.keys(themes);theme=k[(k.indexOf(theme)+1)%3];try{localStorage.setItem("hub-theme",theme)}catch{}showTheme()});
+
+/* ---------- today: a road from midnight to midnight under a sky that follows the real sunrise and sunset ---------- */
+const places={"America/Toronto":[43.6532,-79.3832,"多倫多"],"Asia/Hong_Kong":[22.3193,114.1694,"香港"]};
+const zone=Intl.DateTimeFormat().resolvedOptions().timeZone,place=places[zone];
+/* Standard solar position formulas (the ones NOAA's calculator uses), good to about a minute. */
+function sunTimes(ts,[lat,lng]){
+  const r=Math.PI/180,D=864e5,J=2440588,K=2451545,lw=-lng*r,phi=lat*r,tilt=23.4397*r;
+  const n=Math.round(ts/D-.5+J-K-9e-4-lw/(2*Math.PI)),noonDay=9e-4+lw/(2*Math.PI)+n;
+  const M=(357.5291+.98560028*noonDay)*r,C=(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))*r;
+  const L=M+C+102.9372*r+Math.PI,dec=Math.asin(Math.sin(tilt)*Math.sin(L)),eq=.0053*Math.sin(M)-.0069*Math.sin(2*L);
+  const w=Math.acos((Math.sin(-.833*r)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  const noon=K+noonDay+eq,set=K+9e-4+(w+lw)/(2*Math.PI)+n+eq,t=j=>new Date((j+.5-J)*D);
+  return{rise:t(2*noon-set),set:t(set)};
+}
+const hrs=d=>d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+const hm=d=>`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+const gap=m=>{m=Math.max(1,Math.round(m));const h=Math.floor(m/60),x=m%60;return h?`${h} 個鐘${x?` ${x} 分`:""}`:`${x} 分鐘`};
+const seeded=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,(s^s>>>14)>>>0)/4294967296);
+
+let drawn=0;
+function drawDay(){
+  const now=new Date(),noon=new Date(now);noon.setHours(12,0,0,0);
+  const sun=place?sunTimes(noon.getTime(),place):null;
+  const R=sun?hrs(sun.rise):6.5,S=sun?hrs(sun.set):18.5,t=hrs(now),isDay=t>=R&&t<=S;
+  const W=$("day").clientWidth||1100,H=W<700?150:190,ground=H-34,x=h=>h/24*W;
+  const stops=[[0,"#121C3A"],[R-1.8,"#18234A"],[R-.5,"#49528A"],[R+.5,"#A3A3C6"],[R+2.2,"#A9D1EE"],[(R+S)/2,"#86BEE8"],[S-2.2,"#A9D1EE"],[S-.5,"#AFA0BF"],[S+.5,"#4D4C84"],[S+1.8,"#18234A"],[24,"#121C3A"]];
+  const p=(isDay?(t-R)/(S-R):((t-S+24)%24)/(24-S+R)),y=ground-60-Math.sin(Math.PI*p)*(W<700?18:38);/* always clear of the rider's helmet */
+  const rnd=seeded(20),night=h=>h<R-.7||h>S+.7;
+  let stars="",back="",front="",lights="";
+  for(let i=0;i<W/11;i++){const h=rnd()*24,sy=8+rnd()*H*.5,sr=.5+rnd()*.9;if(night(h))stars+=`<circle cx="${x(h).toFixed(1)}" cy="${sy.toFixed(1)}" r="${sr.toFixed(2)}" opacity="${(.35+rnd()*.5).toFixed(2)}"/>`}
+  for(let a=-6;a<W;){const w=22+rnd()*34,h=22+rnd()*38;back+=`M${a.toFixed(1)} ${ground}v${-h.toFixed(1)}h${w.toFixed(1)}V${ground}Z`;a+=w+rnd()*5}
+  for(let a=-4;a<W;){
+    const w=16+rnd()*30,h=10+rnd()*30,gapNext=rnd()<.24?14+rnd()*30:2;
+    front+=`M${a.toFixed(1)} ${ground}v${-h.toFixed(1)}h${w.toFixed(1)}V${ground}Z`;
+    if(night((a+w/2)/W*24))for(let wy=ground-h+6;wy<ground-6;wy+=8)for(let wx=a+5;wx<a+w-6;wx+=8)if(rnd()<.36)lights+=`M${wx.toFixed(1)} ${wy.toFixed(1)}h3v3.6h-3Z`;
+    a+=w+gapNext;
+  }
+  const tx=W*.655;/* the tall tower */
+  front+=`M${tx-3} ${ground}l2-62h2l2 62Z M${tx-7} ${ground-64}h14l-3 8h-8Z M${tx-1} ${ground-88}h2v26h-2Z`;
+  const cloud=(cx,cy,k)=>`<path transform="translate(${x(cx)} ${cy}) scale(${k})" d="M0 0a9 9 0 0 1 9-9 13 13 0 0 1 24-3 10 10 0 0 1 14 9 6 6 0 0 1 1 12H8A9 9 0 0 1 0 0Z"/>`;
+  const keep=(v,a,b)=>Math.min(Math.max(v,a),b),ox=keep(x(t),22,W-22),bike=keep(x(t)-34,4,W-68);
+  const orb=isDay
+    ?`<circle cx="${ox}" cy="${y}" r="15" fill="#FFF6DC"/><circle cx="${ox}" cy="${y}" r="26" fill="#FFF6DC" opacity=".22"/>`
+    :`<path transform="translate(${ox-12} ${y-12})" d="M16 0a12 12 0 1 0 8 17A10 10 0 0 1 16 0Z" fill="#F6EBC8"/>`;
+  const wheel=c=>`<circle cx="${c}" cy="40" r="7" fill="#1B2536" stroke="#fff" stroke-width="2.8"/>`;
+  const rider=`<g id="rider" style="transform:translate(${drawn?bike:4}px,${H-59}px)">
+    <path d="M12 40c0-8 6-11 13-10h13c4 0 5-3 6-7l4-12M43 11l8 1" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1" y="8" width="20" height="18" rx="4" fill="#FFC93C"/><path d="M1 15h20" stroke="#1B2536" stroke-width="2" opacity=".35"/>
+    <path d="M25 27c-2-7 1-14 7-15 4 0 5 4 4 8l-1 7Z" fill="#4C8DFF"/><path d="M33 16l11-1" stroke="#4C8DFF" stroke-width="4" stroke-linecap="round"/>
+    <path d="M29 27l9 1v7" fill="none" stroke="#2B3A55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="34" cy="6" r="4.6" fill="#F2C7A5"/><path d="M28.6 5.6a5.6 5.6 0 0 1 11 0l1.6 1.4H28.6Z" fill="#fff"/>
+    ${wheel(12)}${wheel(50)}</g>`;
+  $("day").innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <defs><linearGradient id="sky">${stops.map(([h,c])=>`<stop offset="${(Math.max(0,h)/24).toFixed(4)}" stop-color="${c}"/>`).join("")}</linearGradient>
+    <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#0B1430" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#FFC58F"/><stop offset=".35" stop-color="#F8A06F" stop-opacity=".78"/><stop offset=".7" stop-color="#E77F73" stop-opacity=".26"/><stop offset="1" stop-color="#E77F73" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sky)"/><rect width="${W}" height="${ground}" fill="url(#haze)"/>
+    ${[R,S].map(h=>`<ellipse cx="${x(h)}" cy="${ground}" rx="${Math.max(x(3),70)}" ry="${H*.86}" fill="url(#glow)"/>`).join("")}
+    <g fill="#fff">${stars}</g><g fill="#fff" opacity=".5">${cloud(R+2.2,H*.34,W<700?.7:1)}${cloud((R+S)/2+.7,H*.24,W<700?.55:.8)}${W<700?"":cloud(S-2.3,H*.4,.9)}</g>
+    ${orb}
+    <path d="${back}" fill="#1A2747" opacity=".3"/><path d="${front}" fill="#16213C" opacity=".74"/><path d="${lights}" fill="#FFD583" opacity=".85"/>
+    <rect y="${ground}" width="${W}" height="${H-ground}" fill="#1B2536"/>
+    <path d="M0 ${ground+7}H${x(t)}" stroke="#FFC93C" stroke-width="3"/><path d="M${x(t)} ${ground+7}H${W}" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="12 10"/>
+    ${rider}</svg>
+    <figcaption>${sun?`<span class="sun" style="left:${R/24*100}%">日出 ${hm(sun.rise)}</span><span class="sun" style="left:${S/24*100}%">日落 ${hm(sun.set)}</span>`:""}
+    ${[6,12,18].filter(h=>Math.abs(x(h)-x(t))>48).map(h=>`<span class="hour" style="left:${h/24*100}%">${h}:00</span>`).join("")}</figcaption>`;
+  if(!drawn){requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$("rider");if(r)r.style.transform=`translate(${bike}px,${H-59}px)`}))}
+  drawn=1;
+
+  const h=now.getHours();
+  $("hello").textContent=(h<5?"夜深喇":h<11?"早晨":h<18?"午安":"夜晚好")+"，Dicky";
+  $("date").textContent=now.toLocaleDateString("zh-Hant",{month:"long",day:"numeric",weekday:"long"});
+  let line=`而家 <b>${hm(now)}</b>`;
+  if(sun){
+    const next=new Date(noon);next.setDate(next.getDate()+1);
+    line+=isDay?`，仲有 <b>${gap((S-t)*60)}</b>天光`:t<R?`，仲有 <b>${gap((R-t)*60)}</b>先天光`:`，${place[2]}聽朝 <b>${hm(sunTimes(next.getTime(),place).rise)}</b> 天光`;
+  }
+  $("now").innerHTML=line+"。";
+  $("day").setAttribute("role","img");
+  $("day").setAttribute("aria-label",$("now").textContent+(sun?`日出 ${hm(sun.rise)}，日落 ${hm(sun.set)}。`:""));
+}
+showTheme();render();drawDay();
+setInterval(drawDay,60000);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawDay,120)});
+addEventListener("visibilitychange",()=>{if(!document.hidden)drawDay()});
+addEventListener("pageshow",render);
 </script>
 </body>
 </html>
